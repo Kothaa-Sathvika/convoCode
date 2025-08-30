@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat App Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        button { padding: 10px 20px; margin: 5px; }
+        #messages { border: 1px solid #ccc; height: 300px; overflow-y: scroll; padding: 10px; margin: 10px 0; }
+        input[type="text"] { width: 200px; padding: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Django Chat App Test</h1>
+        
+        <div>
+            <h3>1. Create Room</h3>
+            <input type="text" id="roomName" placeholder="Room name" value="Test Room">
+            <button onclick="createRoom()">Create Room</button>
+            <div id="roomResult"></div>
+        </div>
+        
+        <div>
+            <h3>2. Join Room</h3>
+            <input type="text" id="accessCode" placeholder="Access code">
+            <button onclick="joinRoom()">Join Room</button>
+            <div id="joinResult"></div>
+        </div>
+        
+        <div>
+            <h3>3. WebSocket Chat</h3>
+            <input type="text" id="username" placeholder="Username" value="testuser">
+            <button onclick="connectWebSocket()">Connect</button>
+            <button onclick="disconnectWebSocket()">Disconnect</button>
+            <div id="connectionStatus"></div>
+            
+            <div id="messages"></div>
+            
+            <input type="text" id="messageInput" placeholder="Type a message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const baseUrl = 'http://127.0.0.1:8001';
+        let socket = null;
+        let currentAccessCode = null;
+
+        async function createRoom() {
+            const roomName = document.getElementById('roomName').value;
+            try {
+                const response = await fetch(`${baseUrl}/api/rooms/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({name: roomName})
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentAccessCode = data.access_code;
+                    document.getElementById('roomResult').innerHTML = 
+                        `<span style="color: green;">✓ Room created! Access code: ${data.access_code}</span>`;
+                    document.getElementById('accessCode').value = data.access_code;
+                } else {
+                    document.getElementById('roomResult').innerHTML = 
+                        `<span style="color: red;">✗ Failed to create room</span>`;
+                }
+            } catch (error) {
+                document.getElementById('roomResult').innerHTML = 
+                    `<span style="color: red;">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function joinRoom() {
+            const accessCode = document.getElementById('accessCode').value;
+            try {
+                const response = await fetch(`${baseUrl}/api/rooms/join/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({access_code: accessCode})
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentAccessCode = accessCode;
+                    document.getElementById('joinResult').innerHTML = 
+                        `<span style="color: green;">✓ Joined room: ${data.name}</span>`;
+                } else {
+                    document.getElementById('joinResult').innerHTML = 
+                        `<span style="color: red;">✗ Failed to join room</span>`;
+                }
+            } catch (error) {
+                document.getElementById('joinResult').innerHTML = 
+                    `<span style="color: red;">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        function connectWebSocket() {
+            if (!currentAccessCode) {
+                alert('Please create or join a room first!');
+                return;
+            }
+
+            const wsUrl = `ws://127.0.0.1:8001/ws/chat/${currentAccessCode}/`;
+            socket = new WebSocket(wsUrl);
+            
+            socket.onopen = function() {
+                document.getElementById('connectionStatus').innerHTML = 
+                    '<span style="color: green;">✓ Connected to WebSocket</span>';
+            };
+            
+            socket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                const messagesDiv = document.getElementById('messages');
+                messagesDiv.innerHTML += `<div><strong>${data.username}:</strong> ${data.message} <small>(${new Date(data.timestamp).toLocaleTimeString()})</small></div>`;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            };
+            
+            socket.onclose = function() {
+                document.getElementById('connectionStatus').innerHTML = 
+                    '<span style="color: red;">✗ WebSocket disconnected</span>';
+            };
+            
+            socket.onerror = function(error) {
+                document.getElementById('connectionStatus').innerHTML = 
+                    '<span style="color: red;">✗ WebSocket error</span>';
+            };
+        }
+
+        function disconnectWebSocket() {
+            if (socket) {
+                socket.close();
+                socket = null;
+            }
+        }
+
+        function sendMessage() {
+            if (!socket || socket.readyState !== WebSocket.OPEN) {
+                alert('Please connect to WebSocket first!');
+                return;
+            }
+            
+            const username = document.getElementById('username').value;
+            const message = document.getElementById('messageInput').value;
+            
+            if (username && message) {
+                socket.send(JSON.stringify({
+                    username: username,
+                    message: message
+                }));
+                document.getElementById('messageInput').value = '';
+            }
+        }
+
+        // Allow Enter key to send messages
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

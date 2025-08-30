@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django Chat App - Demo Guide</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h1 class="text-center mb-5">
+                    <i class="bi bi-chat-dots-fill text-primary"></i> 
+                    Django Chat App - Demo Guide
+                </h1>
+
+                <!-- Quick Start -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4><i class="bi bi-rocket"></i> Quick Start Demo</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>1. Create a Room</h5>
+                                <p>Visit <a href="http://127.0.0.1:8001/" target="_blank">http://127.0.0.1:8001/</a></p>
+                                <ul>
+                                    <li>Enter a room name (e.g., "Demo Room")</li>
+                                    <li>Click "Create Room"</li>
+                                    <li>Copy the generated access code</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>2. Join the Room</h5>
+                                <p>In the same page or open a new browser tab:</p>
+                                <ul>
+                                    <li>Paste the access code</li>
+                                    <li>Enter your username</li>
+                                    <li>Click "Join Room"</li>
+                                    <li>Start chatting in real-time!</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features Demo -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h4><i class="bi bi-star"></i> Features to Test</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-lightning-charge text-warning"></i> Real-time Messaging</h6>
+                                <ul class="small">
+                                    <li>Open multiple browser tabs</li>
+                                    <li>Join the same room</li>
+                                    <li>Send messages and see them appear instantly</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-clock-history text-info"></i> Message History</h6>
+                                <ul class="small">
+                                    <li>Send some messages</li>
+                                    <li>Refresh the page</li>
+                                    <li>See all previous messages loaded</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h6><i class="bi bi-wifi text-primary"></i> Connection Status</h6>
+                                <ul class="small">
+                                    <li>Watch the connection indicator</li>
+                                    <li>See automatic reconnection</li>
+                                    <li>Try going offline/online</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Testing -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h4><i class="bi bi-code-slash"></i> API Testing</h4>
+                    </div>
+                    <div class="card-body">
+                        <h6>Test the REST API endpoints:</h6>
+                        <div class="bg-light p-3 rounded">
+                            <code>
+                                # Create a room<br>
+                                curl -X POST http://127.0.0.1:8001/api/rooms/ \<br>
+                                &nbsp;&nbsp;-H "Content-Type: application/json" \<br>
+                                &nbsp;&nbsp;-d '{"name": "API Test Room"}'<br><br>
+                                
+                                # Join a room<br>
+                                curl -X POST http://127.0.0.1:8001/api/rooms/join/ \<br>
+                                &nbsp;&nbsp;-H "Content-Type: application/json" \<br>
+                                &nbsp;&nbsp;-d '{"access_code": "YOUR_CODE"}'<br><br>
+                                
+                                # Get messages<br>
+                                curl http://127.0.0.1:8001/api/rooms/YOUR_CODE/messages/
+                            </code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Interface -->
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h4><i class="bi bi-gear"></i> Admin Interface</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Access the Django admin to manage rooms and messages:</p>
+                        <a href="http://127.0.0.1:8001/admin/" target="_blank" class="btn btn-warning">
+                            <i class="bi bi-box-arrow-up-right"></i> Open Admin Interface
+                        </a>
+                        <p class="mt-2 small text-muted">
+                            Login with the superuser account you created earlier.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Technical Details -->
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h4><i class="bi bi-cpu"></i> Technical Implementation</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Frontend</h6>
+                                <ul class="small">
+                                    <li>Bootstrap 5 for responsive UI</li>
+                                    <li>Bootstrap Icons for visual elements</li>
+                                    <li>Vanilla JavaScript for WebSocket handling</li>
+                                    <li>Django template system</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Backend</h6>
+                                <ul class="small">
+                                    <li>Django 5.2.5 web framework</li>
+                                    <li>Django REST Framework for APIs</li>
+                                    <li>Django Channels for WebSockets</li>
+                                    <li>SQLite database (development)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <a href="http://127.0.0.1:8001/" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-house"></i> Go to Chat App
+                    </a>
+                    <a href="http://127.0.0.1:8001/admin/" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-gear"></i> Admin Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
